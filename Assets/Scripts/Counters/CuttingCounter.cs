@@ -57,10 +57,17 @@ public class CuttingCounter : BaseCounter, IHasProgress
             }
             else
             {
-                // ✅ Player ambil hasil potongan → lock untuk input simpan
+                // ✅ Player ambil hasil potongan
                 GetKitchenObject().SetKitchenObjectParent(player);
-                player.canMove = false;
-                PseudoCodeChecker.Instance?.LockForNextInput();
+
+                // Kalau lagi mengulang bahan (setelah salah susun piring), jangan dikunci —
+                // baru dikunci lagi setelah semua bahan benar tersusun di piring.
+                bool skipLock = PseudoCodeChecker.Instance != null && PseudoCodeChecker.Instance.IsInPlateAssemblyPhase();
+                if (!skipLock)
+                {
+                    player.canMove = false;
+                    PseudoCodeChecker.Instance?.LockForNextInput();
+                }
             }
         }
     }

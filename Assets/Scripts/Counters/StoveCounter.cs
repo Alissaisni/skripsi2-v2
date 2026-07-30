@@ -140,9 +140,14 @@ public class StoveCounter : BaseCounter, IHasProgress
 
                 if (dagingSudahMatang)
                 {
-                    // Aksi benar: daging sudah matang
-                    player.canMove = false;
-                    PseudoCodeChecker.Instance?.LockForNextInput();
+                    // Kalau lagi mengulang bahan (setelah salah susun piring), jangan dikunci —
+                    // baru dikunci lagi setelah semua bahan benar tersusun di piring.
+                    bool skipLock = PseudoCodeChecker.Instance != null && PseudoCodeChecker.Instance.IsInPlateAssemblyPhase();
+                    if (!skipLock)
+                    {
+                        player.canMove = false;
+                        PseudoCodeChecker.Instance?.LockForNextInput();
+                    }
                 }
                 else
                 {

@@ -12,9 +12,13 @@ public class ClearCounter : BaseCounter
         {
             if (player.HasKitchenObject())
             {
+                // Kalau lagi mengulang bahan (setelah salah susun piring), taruh bebas — tidak divalidasi/dikunci.
+                // Baru dikunci lagi setelah semua bahan benar tersusun di piring.
+                bool skipLock = PseudoCodeChecker.Instance != null && PseudoCodeChecker.Instance.IsInPlateAssemblyPhase();
+
                 // ✅ Cek apakah langkah saat ini memang simpan di counter
                 // Validasi Level 2 hanya aktif jika Level 3 checker tidak ada
-                if (PseudoCodeChecker.Instance != null && PseudoCodeCheckerLevel3.Instance == null)
+                if (!skipLock && PseudoCodeChecker.Instance != null && PseudoCodeCheckerLevel3.Instance == null)
                 {
                     string lastStep = PseudoCodeChecker.Instance.GetLastCompletedStep();
                     if (lastStep != "" && !lastStep.Contains("simpan di counter"))
@@ -26,8 +30,12 @@ public class ClearCounter : BaseCounter
                 }
 
                 player.GetKitchenObject().SetKitchenObjectParent(this);
-                player.canMove = false;
-                PseudoCodeChecker.Instance?.LockForNextInput();
+
+                if (!skipLock)
+                {
+                    player.canMove = false;
+                    PseudoCodeChecker.Instance?.LockForNextInput();
+                }
             }
         }
         else
