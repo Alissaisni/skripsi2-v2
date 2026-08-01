@@ -322,15 +322,19 @@ public class PseudoCodeChecker : MonoBehaviour
         if (ifOk && aksiOk)
         {
             wrongAttempts = 0;
-            currentStep  += 2;
+            string aksiDikonfirmasi = expectedRows[currentStep + 1].text;
+            currentStep += 2;
             ClearBlocks();
 
-            string feedback = currentStep >= expectedRows.Count
+            bool semuaSelesai = currentStep >= expectedRows.Count;
+            outputText.text = semuaSelesai
                 ? "Semua selesai! Hebat!"
-                : "Benar! Sekarang lakukan aksinya!";
+                : "Benar! Karakter sedang melakukan aksinya...";
 
-            outputText.text = feedback;
-            Player.Instance.canMove = true;
+            if (PlayerAutoActionLevel2.Instance != null)
+                PlayerAutoActionLevel2.Instance.ExecuteAksi(aksiDikonfirmasi);
+            else
+                Player.Instance.canMove = true; // fallback manual selama auto-executor belum dipasang di scene
         }
         else
         {
@@ -386,6 +390,9 @@ public class PseudoCodeChecker : MonoBehaviour
         outputText.text = "Aksi tidak sesuai blok kode!\n"
                         + $"Nyawa: {KitchenGameManager.Instance.GetLives()}/5";
     }
+
+    // Dipakai PlayerAutoActionLevel2 untuk tahu urutan bahan saat menyusun ke piring.
+    public IReadOnlyList<string> GetBahanOrder() => bahanOrder;
 
     // ═══════════════════════════════════════════════════════════════
     //  VALIDASI URUTAN FISIK — paritas dengan pesan Level "nested IF"
